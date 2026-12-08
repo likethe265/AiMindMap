@@ -410,6 +410,20 @@
       color: #6b7280;
     }
 
+    .btn-lang {
+      border-color: #2b313c;
+      background: #171a21;
+      color: #cbd5e1;
+      font-size: 11px;
+      padding: 0 10px;
+    }
+
+    .btn-lang:hover {
+      border-color: #3b82f6;
+      background: #1a2130;
+      color: #e5e7eb;
+    }
+
     .btn-icon {
       width: 30px;
       height: 30px;

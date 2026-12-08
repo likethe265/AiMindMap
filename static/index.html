@@ -10,57 +10,58 @@
   <div id="global-guard" class="global-guard hidden">
     <div class="global-guard-card">
       <div class="global-guard-icon">🧠</div>
-      <div class="global-guard-title">请在项目会话模式中打开</div>
-      <p class="global-guard-desc">
+      <div class="global-guard-title" data-i18n="globalGuardTitle">请在项目会话模式中打开</div>
+      <p class="global-guard-desc" data-i18n="globalGuardDesc">
         当前处于全局模式，未绑定任何项目对话，无法使用「一键刷新」及当前项目上下文分析功能，已禁用全局模式操作。
       </p>
       <div class="global-guard-steps">
-        <div>1. 打开任意一个<strong>项目会话</strong>（左侧聊天窗口）</div>
-        <div>2. 在右侧边栏 <strong>Overview → Plugins → AI 思维导图</strong> 中打开</div>
-        <div>3. 或直接在项目对话中发送「<strong>打开思维导图</strong>」</div>
+        <div data-i18n-html="globalGuardStep1">1. 打开任意一个<strong>项目会话</strong>（左侧聊天窗口）</div>
+        <div data-i18n-html="globalGuardStep2">2. 在右侧边栏 <strong>Overview → Plugins → AI 思维导图</strong> 中打开</div>
+        <div data-i18n-html="globalGuardStep3">3. 或直接在项目对话中发送「<strong>打开思维导图</strong>」</div>
       </div>
     </div>
   </div>
   <div id="app">
     <header class="hud-top-left">
-      <button id="file-name" class="file-name-btn" title="点击切换项目（自动维护项目根目录 .mindmap.json）">默认导图</button>
+      <button id="file-name" class="file-name-btn" data-i18n="defaultMindmap" data-i18n-title="fileNameTip" title="点击切换项目（自动维护项目根目录 .mindmap.json）">默认导图</button>
       <span>·</span>
-      <span id="save-status" class="save-status synced">已保存</span>
+      <span id="save-status" class="save-status synced" data-i18n="saved">已保存</span>
     </header>
 
     <div id="mount-popover" class="mount-popover hidden">
-      <div class="help-title">选择项目</div>
+      <div class="help-title" data-i18n="selectProjectTitle">选择项目</div>
       <div id="mount-current" class="mount-current"></div>
       <div class="mount-actions-row">
-        <button id="btn-mount-project" class="mount-apply-btn" style="width: 100%;" title="选择项目文件夹，自动维护该项目下的 .mindmap.json">📂 选择项目文件夹…</button>
+        <button id="btn-mount-project" class="mount-apply-btn" style="width: 100%;" data-i18n="selectProjectBtn" data-i18n-title="selectProjectBtnTip" title="选择项目文件夹，自动维护该项目下的 .mindmap.json">📂 选择项目文件夹…</button>
       </div>
       <div id="mount-recent-list" class="mount-recent-list"></div>
     </div>
 
     <header class="hud-top-right">
-      <button id="btn-refresh-ai" class="btn-pill disabled-look" title="待 AI 处理节点数（在 Antigravity 发送「刷新」处理）">⏳ 无待处理</button>
-      <button id="btn-help" class="btn-icon" title="快捷键">?</button>
+      <button id="btn-refresh-ai" class="btn-pill disabled-look" data-i18n="noPending" data-i18n-title="refreshTipDefault" title="待 AI 处理节点数（在 Antigravity 发送「刷新」处理）">⏳ 无待处理</button>
+      <button id="btn-lang" class="btn-pill btn-lang" title="Switch language / 切换语言">中/EN</button>
+      <button id="btn-help" class="btn-icon" data-i18n-title="helpTip" title="快捷键">?</button>
     </header>
 
     <div id="help-popover" class="help-popover hidden">
-      <div class="help-title">快捷键与操作</div>
+      <div class="help-title" data-i18n="helpTitle">快捷键与操作</div>
       <div class="help-grid">
-        <span>Tab</span><span>新建子节点（下一级）</span>
-        <span>Enter</span><span>新建同级节点</span>
-        <span>F2 / 双击 / 直接打字</span><span>编辑节点标题</span>
-        <span>方向键</span><span>移动选中节点</span>
-        <span>Ctrl / Shift + 点击</span><span>复选/排除 与 范围多选</span>
-        <span>左键空白拖动</span><span>框选多选节点</span>
-        <span>右键拖动 / 点击</span><span>平移画布 / 弹出菜单</span>
-        <span>Ctrl + A</span><span>全选可见节点</span>
-        <span>F</span><span>居中并缩放选中节点</span>
-        <span>Delete / Backspace</span><span>删除节点</span>
-        <span>` / · (Esc下方)</span><span>标注排队思考 / 取消排队</span>
-        <span>Ctrl + Enter</span><span>一键发送「刷新」（插件内）</span>
-        <span>Space</span><span>开关详情面板</span>
-        <span>Ctrl + Z</span><span>撤销</span>
-        <span>Ctrl + Y / Shift+Z</span><span>重做</span>
-        <span>右键</span><span>节点菜单（排队 / 分支批量 / 删除）</span>
+        <span>Tab</span><span data-i18n="hkTab">新建子节点（下一级）</span>
+        <span>Enter</span><span data-i18n="hkEnter">新建同级节点</span>
+        <span data-i18n="hkEditKey">F2 / 双击 / 直接打字</span><span data-i18n="hkEdit">编辑节点标题</span>
+        <span data-i18n="hkArrowsKey">方向键</span><span data-i18n="hkArrows">移动选中节点</span>
+        <span data-i18n="hkMultiKey">Ctrl / Shift + 点击</span><span data-i18n="hkMulti">复选/排除 与 范围多选</span>
+        <span data-i18n="hkMarqueeKey">左键空白拖动</span><span data-i18n="hkMarquee">框选多选节点</span>
+        <span data-i18n="hkPanKey">右键拖动 / 点击</span><span data-i18n="hkPan">平移画布 / 弹出菜单</span>
+        <span>Ctrl + A</span><span data-i18n="hkSelectAll">全选可见节点</span>
+        <span>F</span><span data-i18n="hkFocus">居中并缩放选中节点</span>
+        <span>Delete / Backspace</span><span data-i18n="hkDelete">删除节点</span>
+        <span data-i18n="hkQueueKey">` / · (Esc下方)</span><span data-i18n="hkQueue">标注排队思考 / 取消排队</span>
+        <span>Ctrl + Enter</span><span data-i18n="hkRefresh">一键发送「刷新」（插件内）</span>
+        <span>Space</span><span data-i18n="hkSpace">开关详情面板</span>
+        <span>Ctrl + Z</span><span data-i18n="hkUndo">撤销</span>
+        <span>Ctrl + Y / Shift+Z</span><span data-i18n="hkRedo">重做</span>
+        <span data-i18n="hkCtxKey">右键</span><span data-i18n="hkCtx">节点菜单（排队 / 分支批量 / 删除）</span>
       </div>
     </div>
 
@@ -75,22 +76,22 @@
     <aside id="detail-panel" class="detail-panel hidden">
       <div class="panel-header">
         <div id="panel-title" class="panel-title"></div>
-        <button id="btn-close-panel" class="btn-close" title="关闭 (Esc)">×</button>
+        <button id="btn-close-panel" class="btn-close" data-i18n-title="closeEsc" title="关闭 (Esc)">×</button>
       </div>
       <div class="panel-body">
         <section class="panel-section">
-          <label class="section-label" for="panel-question">1. 题目</label>
-          <textarea id="panel-question" class="panel-textarea" rows="3" placeholder="输入节点题目或提问…"></textarea>
+          <label class="section-label" for="panel-question" data-i18n="labelQuestion">1. 题目</label>
+          <textarea id="panel-question" class="panel-textarea" rows="3" data-i18n-placeholder="phQuestion" placeholder="输入节点题目或提问…"></textarea>
         </section>
 
         <section class="panel-section">
-          <label class="section-label" for="panel-note">2. 笔记</label>
-          <textarea id="panel-note" class="panel-textarea" rows="5" placeholder="AI 回答的精要总结会填充到这里，也可以随时手动编辑…"></textarea>
+          <label class="section-label" for="panel-note" data-i18n="labelNote">2. 笔记</label>
+          <textarea id="panel-note" class="panel-textarea" rows="5" data-i18n-placeholder="phNote" placeholder="AI 回答的精要总结会填充到这里，也可以随时手动编辑…"></textarea>
         </section>
 
         <section class="panel-section">
           <div class="section-row">
-            <label class="section-label">3. AI 回答</label>
+            <label class="section-label" data-i18n="labelAnswer">3. AI 回答</label>
             <span id="panel-ai-status" class="ai-status-pill"></span>
           </div>
 
@@ -107,14 +108,14 @@
             </div>
 
             <details id="panel-history-box" class="history-box hidden">
-              <summary>历史回答 (<span id="history-count">0</span>)</summary>
+              <summary><span data-i18n="historyTitle">历史回答</span> (<span id="history-count">0</span>)</summary>
               <div id="history-list" class="history-list"></div>
             </details>
           </div>
 
           <details class="history-box">
-            <summary>补充指令（可选）</summary>
-            <textarea id="panel-instruction" class="panel-textarea" rows="3" style="margin-top:6px;" placeholder="留空时，AI 将直接根据题目与上级路径回答"></textarea>
+            <summary data-i18n="instructionTitle">补充指令（可选）</summary>
+            <textarea id="panel-instruction" class="panel-textarea" rows="3" style="margin-top:6px;" data-i18n-placeholder="phInstruction" placeholder="留空时，AI 将直接根据题目与上级路径回答"></textarea>
           </details>
         </section>
       </div>

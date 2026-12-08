@@ -1,4 +1,312 @@
 (() => {
+  const LANG_STORAGE_KEY = "ai_mindmap_lang";
+  function getInitialLang() {
+    try {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved === "zh" || saved === "en") return saved;
+    } catch {}
+    return String(navigator.language || navigator.userLanguage || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
+  }
+  let LANG = getInitialLang();
+
+  const I18N = {
+    zh: {
+      appTitle: "AI 思维导图",
+      globalGuardTitle: "请在项目会话模式中打开",
+      globalGuardDesc: "当前处于全局模式，未绑定任何项目对话，无法使用「一键刷新」及当前项目上下文分析功能，已禁用全局模式操作。",
+      globalGuardStep1: "1. 打开任意一个<strong>项目会话</strong>（左侧聊天窗口）",
+      globalGuardStep2: "2. 在右侧边栏 <strong>Overview → Plugins → AI 思维导图</strong> 中打开",
+      globalGuardStep3: "3. 或直接在项目对话中发送「<strong>打开思维导图</strong>」",
+      defaultMindmap: "默认导图",
+      fileNameTip: "点击切换项目（自动维护项目根目录 .mindmap.json）",
+      fileNameTipWithPath: "当前项目导图：{path}（点击切换项目）",
+      saved: "已保存",
+      saving: "保存中…",
+      disconnected: "⚠ 服务未连接",
+      selectProjectTitle: "选择项目",
+      selectProjectBtn: "📂 选择项目文件夹…",
+      selectProjectBtnTip: "选择项目文件夹，自动维护该项目下的 .mindmap.json",
+      currentProjectLabel: "当前项目：{name}",
+      currentProjectNone: "当前项目：未选择（默认）",
+      switchedProject: "已切换到项目导图：{name}",
+      switchFailed: "切换失败",
+      pickProjectFailed: "选择项目失败",
+      requestFailed: "请求失败",
+      noPending: "⏳ 无待处理",
+      refreshTipDefault: "待 AI 处理节点数（在 Antigravity 发送「刷新」处理）",
+      refreshTipSend: "一键向当前会话发送「刷新导图队列」 (Ctrl+Enter)",
+      refreshBtnSend: "🚀 一键刷新 ({n})",
+      refreshBtnPending: "⏳ 待AI处理 {n}",
+      refreshBtnRunningSuffix: " · 分析中 {n}",
+      refreshBtnRunning: "🔄 分析中 {n}",
+      refreshSending: "🚀 发送刷新 ({n})…",
+      refreshNeedQueue: "请先按 ` / · 或框选标注至少一个排队节点",
+      refreshPrompt: "刷新导图队列（当前导图：{target}）",
+      refreshSent: "已向当前会话发送「刷新导图队列」，正在处理 {n} 个节点",
+      refreshSendFailed: "发送刷新失败: {err}",
+      helpTip: "快捷键",
+      helpTitle: "快捷键与操作",
+      hkTab: "新建子节点（下一级）",
+      hkEnter: "新建同级节点",
+      hkEditKey: "F2 / 双击 / 直接打字",
+      hkEdit: "编辑节点标题",
+      hkArrowsKey: "方向键",
+      hkArrows: "移动选中节点",
+      hkMultiKey: "Ctrl / Shift + 点击",
+      hkMulti: "复选/排除 与 范围多选",
+      hkMarqueeKey: "左键空白拖动",
+      hkMarquee: "框选多选节点",
+      hkPanKey: "右键拖动 / 点击",
+      hkPan: "平移画布 / 弹出菜单",
+      hkSelectAll: "全选可见节点",
+      hkFocus: "居中并缩放选中节点",
+      hkDelete: "删除节点",
+      hkQueueKey: "` / · (Esc下方)",
+      hkQueue: "标注排队思考 / 取消排队",
+      hkRefresh: "一键发送「刷新」（插件内）",
+      hkSpace: "开关详情面板",
+      hkUndo: "撤销",
+      hkRedo: "重做",
+      hkCtxKey: "右键",
+      hkCtx: "节点菜单（排队 / 分支批量 / 删除）",
+      closeEsc: "关闭 (Esc)",
+      labelQuestion: "1. 题目",
+      phQuestion: "输入节点题目或提问…",
+      labelNote: "2. 笔记",
+      phNote: "AI 回答的精要总结会填充到这里，也可以随时手动编辑…",
+      labelAnswer: "3. AI 回答",
+      historyTitle: "历史回答",
+      instructionTitle: "补充指令（可选）",
+      phInstruction: "留空时，AI 将直接根据题目与上级路径回答",
+      centralTopic: "中心主题",
+      untitled: "未命名",
+      selectedVisibleToast: "已全选 {n} 个可见节点",
+      queuedPill: "⏳ 排队中",
+      analyzingPill: "分析中",
+      elapsedTitle: "刷新用时 {sec} 秒",
+      queuedDotTip: "已排队 · 在 Antigravity 发送「刷新导图队列」",
+      runningDotTip: "AI 分析中…",
+      expand: "展开",
+      collapse: "折叠",
+      addChildTip: "新增子节点 (Tab)",
+      addSiblingTip: "新增同级节点 (Enter)",
+      unqueueTip: "取消排队 (` / ·)",
+      queueTip: "标注排队思考 (` / ·)",
+      confirmDeleteTip: "再次点击确认删除节点",
+      deleteNodeTip: "删除节点 (Del)",
+      confirmDeleteToast: "再次点击红色 × 确认删除",
+      runningCannotChange: "AI 正在分析，无法变更状态",
+      runningCannotCancel: "AI 正在分析，无法取消",
+      unqueueSelectedToast: "已取消 {n} 个选中节点排队",
+      queueSelectedToast: "已标注 {n} 个选中节点排队（共 {total} 个待处理）",
+      opFailed: "操作失败: {err}",
+      unqueuedToast: "已取消当前节点排队",
+      queuedToast: "已标注排队思考（共 {total} 个待处理）",
+      ctxCenter: "🎯 居中定位视图",
+      ctxResetZoom: "🔍 重置缩放 (100%)",
+      ctxSelectAll: "☑ 全选可见节点",
+      ctxExpandAll: "📂 全部展开节点",
+      ctxCollapseDeep: "📁 折叠二级以下节点",
+      ctxQueueAll: "⏳ 排队思考全部节点（{n}）",
+      ctxUnqueueAll: "✕ 取消全部排队（{n}）",
+      ctxQueueBranch: "⟳ 排队思考本分支（{n}）",
+      ctxUnqueueBranch: "✕ 取消本分支排队（{n}）",
+      queuedAllToast: "已标注 {n} 个节点排队（共 {total} 个）",
+      unqueuedAllToast: "已取消 {n} 个排队标记",
+      ctxAddChild: "新增子节点",
+      ctxAddSibling: "新增同级节点",
+      ctxEditText: "编辑文字",
+      ctxQueueSelected: "⏳ 标注选中节点排队（{n}）",
+      ctxUnqueueSelected: "✕ 取消选中节点排队（{n}）",
+      ctxDeleteSelected: "删除选中节点（{n}）",
+      ctxUnqueueNode: "✕ 取消当前节点排队",
+      ctxRunningNode: "AI 分析中…",
+      ctxQueueNode: "⏳ 标注排队思考",
+      ctxOpenDetail: "打开详情",
+      ctxDelete: "删除",
+      statusIdle: "待命",
+      statusQueued: "⏳ 排队中",
+      statusRunning: "分析中…",
+      statusDone: "已完成",
+      statusError: "出错",
+      labelSatisfy: "满足",
+      labelClose: "接近",
+      labelUnsatisfy: "未满足",
+      labelInfo: "信息",
+      metaSources: "来源：{sources}",
+      metaTime: "时间：{time}",
+      metaDuration: "用时：{sec}s",
+      spaceQueuedHint: "已标注 {n} 个节点排队，请在 Antigravity 中发送「刷新」",
+      spaceRunningHint: "AI 正在分析 {n} 个节点，结果将自动刷新",
+      spaceEmptyHint: "请先按 ` / · 或点击 ⏳ 标注至少一个排队节点",
+    },
+    en: {
+      appTitle: "AI Mind Map",
+      globalGuardTitle: "Open in a Project Conversation",
+      globalGuardDesc: "Global view is not bound to any project conversation, so one-click refresh and project context analysis are disabled here.",
+      globalGuardStep1: "1. Open any <strong>project conversation</strong> (left chat pane)",
+      globalGuardStep2: "2. Open via right sidebar <strong>Overview → Plugins → AI Mind Map</strong>",
+      globalGuardStep3: "3. Or send \"<strong>Open mind map</strong>\" in the project chat",
+      defaultMindmap: "Default Mindmap",
+      fileNameTip: "Click to switch project (auto-manages <project>/.mindmap.json)",
+      fileNameTipWithPath: "Project mindmap: {path} (click to switch project)",
+      saved: "Saved",
+      saving: "Saving...",
+      disconnected: "⚠ Disconnected",
+      selectProjectTitle: "Select Project",
+      selectProjectBtn: "📂 Select Project Folder...",
+      selectProjectBtnTip: "Select a project folder to auto-manage its .mindmap.json",
+      currentProjectLabel: "Project: {name}",
+      currentProjectNone: "Project: Not selected (default)",
+      switchedProject: "Switched to project mindmap: {name}",
+      switchFailed: "Switch failed",
+      pickProjectFailed: "Failed to select project",
+      requestFailed: "Request failed",
+      noPending: "⏳ Idle",
+      refreshTipDefault: "Queued AI nodes (send \"Refresh mindmap queue\" in Antigravity)",
+      refreshTipSend: "Send \"Refresh mindmap queue\" to current conversation (Ctrl+Enter)",
+      refreshBtnSend: "🚀 Refresh ({n})",
+      refreshBtnPending: "⏳ Queued {n}",
+      refreshBtnRunningSuffix: " · Running {n}",
+      refreshBtnRunning: "🔄 Running {n}",
+      refreshSending: "🚀 Sending ({n})...",
+      refreshNeedQueue: "Mark at least one node as queued first (` / · or marquee)",
+      refreshPrompt: "Refresh mindmap queue (current mindmap: {target})",
+      refreshSent: "Sent refresh request for {n} queued node(s)",
+      refreshSendFailed: "Failed to send refresh: {err}",
+      helpTip: "Shortcuts",
+      helpTitle: "Shortcuts & Controls",
+      hkTab: "New child node",
+      hkEnter: "New sibling node",
+      hkEditKey: "F2 / DblClick / Type",
+      hkEdit: "Edit node title",
+      hkArrowsKey: "Arrow keys",
+      hkArrows: "Move selection",
+      hkMultiKey: "Ctrl / Shift + Click",
+      hkMulti: "Toggle / range select",
+      hkMarqueeKey: "Drag empty canvas",
+      hkMarquee: "Marquee multi-select",
+      hkPanKey: "Right-drag / Click",
+      hkPan: "Pan canvas / Context menu",
+      hkSelectAll: "Select all visible nodes",
+      hkFocus: "Center & zoom selection",
+      hkDelete: "Delete node(s)",
+      hkQueueKey: "` / · (below Esc)",
+      hkQueue: "Toggle AI queue",
+      hkRefresh: "One-click AI refresh (in plugin)",
+      hkSpace: "Toggle detail panel",
+      hkUndo: "Undo",
+      hkRedo: "Redo",
+      hkCtxKey: "Right-click",
+      hkCtx: "Node menu (queue / branch / delete)",
+      closeEsc: "Close (Esc)",
+      labelQuestion: "1. Question",
+      phQuestion: "Enter node topic or question...",
+      labelNote: "2. Notes",
+      phNote: "Concise AI summary will be placed here; you can also edit it anytime...",
+      labelAnswer: "3. AI Answer",
+      historyTitle: "History",
+      instructionTitle: "Extra Instruction (Optional)",
+      phInstruction: "When empty, AI answers from the topic and ancestor chain",
+      centralTopic: "Central Topic",
+      untitled: "Untitled",
+      selectedVisibleToast: "Selected {n} visible node(s)",
+      queuedPill: "⏳ Queued",
+      analyzingPill: "Running",
+      elapsedTitle: "Elapsed {sec}s",
+      queuedDotTip: "Queued · Send \"Refresh mindmap queue\" in Antigravity",
+      runningDotTip: "AI analyzing...",
+      expand: "Expand",
+      collapse: "Collapse",
+      addChildTip: "Add child (Tab)",
+      addSiblingTip: "Add sibling (Enter)",
+      unqueueTip: "Unqueue (` / ·)",
+      queueTip: "Queue for AI (` / ·)",
+      confirmDeleteTip: "Click again to confirm delete",
+      deleteNodeTip: "Delete node (Del)",
+      confirmDeleteToast: "Click the red × again to confirm",
+      runningCannotChange: "AI is running; status cannot be changed",
+      runningCannotCancel: "AI is running; cannot cancel",
+      unqueueSelectedToast: "Unqueued {n} selected node(s)",
+      queueSelectedToast: "Queued {n} selected node(s) ({total} total)",
+      opFailed: "Operation failed: {err}",
+      unqueuedToast: "Unqueued current node",
+      queuedToast: "Queued for AI ({total} pending)",
+      ctxCenter: "🎯 Center View",
+      ctxResetZoom: "🔍 Reset Zoom (100%)",
+      ctxSelectAll: "☑ Select All Visible",
+      ctxExpandAll: "📂 Expand All",
+      ctxCollapseDeep: "📁 Collapse Level 2+",
+      ctxQueueAll: "⏳ Queue All Nodes ({n})",
+      ctxUnqueueAll: "✕ Unqueue All ({n})",
+      ctxQueueBranch: "⟳ Queue Branch ({n})",
+      ctxUnqueueBranch: "✕ Unqueue Branch ({n})",
+      queuedAllToast: "Queued {n} node(s) ({total} total)",
+      unqueuedAllToast: "Unqueued {n} node(s)",
+      ctxAddChild: "Add Child",
+      ctxAddSibling: "Add Sibling",
+      ctxEditText: "Edit Text",
+      ctxQueueSelected: "⏳ Queue Selected ({n})",
+      ctxUnqueueSelected: "✕ Unqueue Selected ({n})",
+      ctxDeleteSelected: "Delete Selected ({n})",
+      ctxUnqueueNode: "✕ Unqueue Node",
+      ctxRunningNode: "AI Analyzing...",
+      ctxQueueNode: "⏳ Queue for AI",
+      ctxOpenDetail: "Open Details",
+      ctxDelete: "Delete",
+      statusIdle: "Idle",
+      statusQueued: "⏳ Queued",
+      statusRunning: "Running...",
+      statusDone: "Done",
+      statusError: "Error",
+      labelSatisfy: "Met",
+      labelClose: "Close",
+      labelUnsatisfy: "Unmet",
+      labelInfo: "Info",
+      metaSources: "Sources: {sources}",
+      metaTime: "Time: {time}",
+      metaDuration: "Duration: {sec}s",
+      spaceQueuedHint: "{n} node(s) queued; send \"Refresh mindmap queue\" in Antigravity",
+      spaceRunningHint: "AI is analyzing {n} node(s); results will auto-refresh",
+      spaceEmptyHint: "Press ` / · or click ⏳ to queue at least one node first",
+    },
+  };
+
+  function t(key, vars) {
+    const dict = I18N[LANG] || I18N.en;
+    let text = dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) {
+        text = text.replaceAll(`{${k}}`, String(v));
+      }
+    }
+    return text;
+  }
+
+  function formatResultLabel(label) {
+    if (label === "满足" || label === "Met") return t("labelSatisfy");
+    if (label === "接近" || label === "Close") return t("labelClose");
+    if (label === "未满足" || label === "Unmet") return t("labelUnsatisfy");
+    return t("labelInfo");
+  }
+
+  function applyStaticI18n() {
+    document.documentElement.lang = LANG === "zh" ? "zh-CN" : "en";
+    document.title = t("appTitle");
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+      el.innerHTML = t(el.dataset.i18nHtml);
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+      el.title = t(el.dataset.i18nTitle);
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+      el.placeholder = t(el.dataset.i18nPlaceholder);
+    });
+  }
+
   const H_GAP = 56;
   const V_GAP = 14;
   const MAX_UNDO = 50;
@@ -65,6 +373,7 @@
   const helpPopover = $("help-popover");
   const ctxMenu = $("ctx-menu");
   const btnRefreshAi = $("btn-refresh-ai");
+  const btnLang = $("btn-lang");
   const toastEl = $("toast");
   const marqueeBox = $("marquee-box");
   let suppressNextContextMenu = false;
@@ -206,7 +515,7 @@
     selectionAnchorId = selectedId;
     renderSelectionOnly();
     syncPanel();
-    showToast(`已全选 ${selectedIds.size} 个可见节点`);
+    showToast(t("selectedVisibleToast", { n: selectedIds.size }));
   }
 
   function pruneSelection() {
@@ -259,7 +568,7 @@
   }
 
   function scheduleSave() {
-    setStatus("保存中…", false);
+    setStatus(t("saving"), false);
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveNow, 350);
   }
@@ -280,7 +589,7 @@
       body: JSON.stringify(payload),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "切换失败");
+    if (!res.ok) throw new Error(data.error || t("switchFailed"));
     return data;
   }
 
@@ -295,7 +604,7 @@
       body: JSON.stringify({}),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "选择项目失败");
+    if (!res.ok) throw new Error(data.error || t("pickProjectFailed"));
     return data;
   }
 
@@ -303,21 +612,21 @@
     try {
       const res = await apiPickProject();
       if (res?.error) {
-        showToast("选择项目失败: " + res.error);
+        showToast(t("pickProjectFailed") + ": " + res.error);
         return;
       }
       if (res?.file && !res.cancelled) {
         await switchMount(res.file);
       }
     } catch (err) {
-      showToast("选择项目失败: " + (err?.message || err));
+      showToast(t("pickProjectFailed") + ": " + (err?.message || err));
     }
   }
 
   function renderMountPopover() {
     mountCurrentEl.textContent = currentFilePath
-      ? `当前项目：${formatMountLabel(currentFilePath)}`
-      : "当前项目：未选择（默认）";
+      ? t("currentProjectLabel", { name: formatMountLabel(currentFilePath) })
+      : t("currentProjectNone");
     mountCurrentEl.title = currentFilePath || "";
     mountRecentList.innerHTML = "";
     for (const p of recentMounts) {
@@ -343,9 +652,9 @@
       mountPopover.classList.add("hidden");
       initialCentered = false;
       await reloadDoc(true);
-      showToast(`已切换到项目导图：${fileNameEl.textContent}`);
+      showToast(t("switchedProject", { name: fileNameEl.textContent }));
     } catch (err) {
-      showToast("切换失败: " + (err?.message || err));
+      showToast(t("switchFailed") + ": " + (err?.message || err));
     }
   }
 
@@ -396,7 +705,7 @@
       body: JSON.stringify(payload),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "请求失败");
+    if (!res.ok) throw new Error(data.error || t("requestFailed"));
     return data;
   }
 
@@ -406,9 +715,9 @@
       const data = await apiSaveDoc(doc);
       doc.rev = data.rev;
       knownRevs.add(data.rev);
-      setStatus("已保存", true);
+      setStatus(t("saved"), true);
     } catch {
-      setStatus("⚠ 服务未连接", false);
+      setStatus(t("disconnected"), false);
     }
   }
 
@@ -446,16 +755,16 @@
 
   function labelDotClass(label, status) {
     if (status === "error") return "dot-error";
-    if (label === "满足") return "dot-satisfy";
-    if (label === "接近") return "dot-close";
-    if (label === "未满足") return "dot-unsatisfy";
+    if (label === "满足" || label === "Met") return "dot-satisfy";
+    if (label === "接近" || label === "Close") return "dot-close";
+    if (label === "未满足" || label === "Unmet") return "dot-unsatisfy";
     return "dot-info";
   }
 
   function labelBadgeClass(label) {
-    if (label === "满足") return "badge-satisfy";
-    if (label === "接近") return "badge-close";
-    if (label === "未满足") return "badge-unsatisfy";
+    if (label === "满足" || label === "Met") return "badge-satisfy";
+    if (label === "接近" || label === "Close") return "badge-close";
+    if (label === "未满足" || label === "Unmet") return "badge-unsatisfy";
     return "badge-info";
   }
 
@@ -622,14 +931,14 @@
       } else {
         const title = document.createElement("span");
         title.className = "node-title";
-        title.textContent = node.text || (node.id === doc.root.id ? "中心主题" : "未命名");
+        title.textContent = node.text || (node.id === doc.root.id ? t("centralTopic") : t("untitled"));
         main.appendChild(title);
       }
 
       if (ai.status === "queued") {
         const pill = document.createElement("span");
         pill.className = "status-pill-queued";
-        pill.textContent = "⏳ 排队中";
+        pill.textContent = t("queuedPill");
         main.appendChild(pill);
       } else if (ai.status === "running") {
         const since = ai.startedAt || ai.queuedAt || new Date().toISOString();
@@ -638,7 +947,7 @@
         const sp = document.createElement("span");
         sp.className = "spinner";
         const lbl = document.createElement("span");
-        lbl.innerHTML = ` 分析中 <span class="live-elapsed" data-since="${escapeHtml(since)}">${formatElapsedSec(since)}</span>`;
+        lbl.innerHTML = ` ${escapeHtml(t("analyzingPill"))} <span class="live-elapsed" data-since="${escapeHtml(since)}">${formatElapsedSec(since)}</span>`;
         b.appendChild(sp);
         b.appendChild(lbl);
         main.appendChild(b);
@@ -646,7 +955,7 @@
         const pill = document.createElement("span");
         pill.className = "status-pill-done";
         pill.textContent = `✓ ${ai.result.durationSec}s`;
-        pill.title = `刷新用时 ${ai.result.durationSec} 秒`;
+        pill.title = t("elapsedTitle", { sec: ai.result.durationSec });
         main.appendChild(pill);
       }
 
@@ -703,8 +1012,8 @@
           const txt = document.createElement("span");
           txt.textContent =
             ai.status === "queued"
-              ? "已排队 · 在 Antigravity 说「处理导图队列」"
-              : "AI 分析中…";
+              ? t("queuedDotTip")
+              : t("runningDotTip");
           hl.appendChild(dot);
           hl.appendChild(txt);
         }
@@ -717,7 +1026,7 @@
         const cbtn = document.createElement("button");
         cbtn.className = "collapse-btn";
         cbtn.textContent = node.collapsed ? String(children.length) : "−";
-        cbtn.title = node.collapsed ? "展开" : "折叠";
+        cbtn.title = node.collapsed ? t("expand") : t("collapse");
         cbtn.addEventListener("click", (e) => {
           e.stopPropagation();
           pushUndo();
@@ -731,7 +1040,7 @@
       const addChildBtn = document.createElement("button");
       addChildBtn.className = "add-btn add-child" + (hasCollapse ? " has-collapse" : "");
       addChildBtn.textContent = "+";
-      addChildBtn.title = "新增子节点 (Tab)";
+      addChildBtn.title = t("addChildTip");
       addChildBtn.addEventListener("mousedown", (e) => e.stopPropagation());
       addChildBtn.addEventListener("dblclick", (e) => e.stopPropagation());
       addChildBtn.addEventListener("click", (e) => {
@@ -746,7 +1055,7 @@
         const addSibBtn = document.createElement("button");
         addSibBtn.className = "add-btn add-sibling";
         addSibBtn.textContent = "+";
-        addSibBtn.title = "新增同级节点 (Enter)";
+        addSibBtn.title = t("addSiblingTip");
         addSibBtn.addEventListener("mousedown", (e) => e.stopPropagation());
         addSibBtn.addEventListener("dblclick", (e) => e.stopPropagation());
         addSibBtn.addEventListener("click", (e) => {
@@ -763,7 +1072,7 @@
         const markBtn = document.createElement("button");
         markBtn.className = "add-btn mark-btn" + (isQueued ? " is-queued" : "");
         markBtn.textContent = isQueued ? "✕" : "⏳";
-        markBtn.title = isQueued ? "取消排队 (` / ·)" : "标注排队思考 (` / ·)";
+        markBtn.title = isQueued ? t("unqueueTip") : t("queueTip");
         markBtn.addEventListener("mousedown", (e) => e.stopPropagation());
         markBtn.addEventListener("dblclick", (e) => e.stopPropagation());
         markBtn.addEventListener("click", (e) => {
@@ -785,7 +1094,7 @@
         const delBtn = document.createElement("button");
         delBtn.className = "add-btn del-btn" + (isConfirm ? " confirm-del" : "");
         delBtn.textContent = "×";
-        delBtn.title = isConfirm ? "再次点击确认删除节点" : "删除节点 (Del)";
+        delBtn.title = isConfirm ? t("confirmDeleteTip") : t("deleteNodeTip");
         delBtn.addEventListener("mousedown", (e) => e.stopPropagation());
         delBtn.addEventListener("dblclick", (e) => e.stopPropagation());
         delBtn.addEventListener("click", (e) => {
@@ -798,7 +1107,7 @@
             confirmDeleteId = node.id;
             setSingleSelection(node.id);
             render();
-            showToast("再次点击红色 × 确认删除");
+            showToast(t("confirmDeleteToast"));
           }
         });
         card.appendChild(delBtn);
@@ -893,15 +1202,15 @@
     const { queued, running } = countGlobalQueue();
     const canSend = Boolean(window.__MCP_APP__?.canSendMessage?.());
     btnRefreshAi.title = canSend
-      ? "一键向当前会话发送「刷新」 (Ctrl+Enter)"
-      : "待 AI 处理节点数（在 Antigravity 发送「刷新」处理）";
+      ? t("refreshTipSend")
+      : t("refreshTipDefault");
     if (queued > 0) {
-      const prefix = canSend ? `🚀 一键刷新 (${queued})` : `⏳ 待AI处理 ${queued}`;
-      btnRefreshAi.textContent = prefix + (running > 0 ? ` · 分析中 ${running}` : "");
+      const prefix = canSend ? t("refreshBtnSend", { n: queued }) : t("refreshBtnPending", { n: queued });
+      btnRefreshAi.textContent = prefix + (running > 0 ? t("refreshBtnRunningSuffix", { n: running }) : "");
     } else if (running > 0) {
-      btnRefreshAi.textContent = `🔄 分析中 ${running}`;
+      btnRefreshAi.textContent = t("refreshBtnRunning", { n: running });
     } else {
-      btnRefreshAi.textContent = "⏳ 无待处理";
+      btnRefreshAi.textContent = t("noPending");
     }
     btnRefreshAi.classList.toggle("disabled-look", queued === 0 && running === 0);
   }
@@ -911,19 +1220,19 @@
     if (sendingMcpRefresh || !window.__MCP_APP__?.canSendMessage?.()) return;
     const { queued } = countGlobalQueue();
     if (queued === 0) {
-      showToast("请先按 ` / · 或框选标注至少一个排队节点");
+      showToast(t("refreshNeedQueue"));
       return;
     }
     sendingMcpRefresh = true;
-    btnRefreshAi.textContent = `🚀 发送刷新 (${queued})…`;
+    btnRefreshAi.textContent = t("refreshSending", { n: queued });
     try {
       clearTimeout(saveTimer);
       await saveNow();
       const targetLabel = currentFilePath || fileNameEl.textContent || ".mindmap.json";
-      await window.__MCP_APP__.sendMessage(`刷新导图队列（当前导图：${targetLabel}）`);
-      showToast(`已向当前会话发送「刷新导图队列」，正在处理 ${queued} 个节点`);
+      await window.__MCP_APP__.sendMessage(t("refreshPrompt", { target: targetLabel }));
+      showToast(t("refreshSent", { n: queued }));
     } catch (err) {
-      showToast("发送刷新失败: " + (err?.message || err));
+      showToast(t("refreshSendFailed", { err: err?.message || err }));
     } finally {
       sendingMcpRefresh = false;
       updateRefreshBtn();
@@ -967,19 +1276,19 @@
       return f && ensureAi(f.node).status !== "running";
     });
     if (!ids.length) {
-      showToast("AI 正在分析，无法变更状态");
+      showToast(t("runningCannotChange"));
       return;
     }
     try {
       const data = await postQueueBatch(ids, action);
       if (action === "unqueue") {
-        showToast(`已取消 ${data?.count ?? ids.length} 个选中节点排队`);
+        showToast(t("unqueueSelectedToast", { n: data?.count ?? ids.length }));
       } else {
         const { queued } = countGlobalQueue();
-        showToast(`已标注 ${data?.count ?? ids.length} 个选中节点排队（共 ${queued} 个待处理）`);
+        showToast(t("queueSelectedToast", { n: data?.count ?? ids.length, total: queued }));
       }
     } catch (err) {
-      showToast("操作失败: " + err.message);
+      showToast(t("opFailed", { err: err.message }));
     }
   }
 
@@ -990,7 +1299,7 @@
       .filter((x) => x.found && ensureAi(x.found.node).status !== "running");
 
     if (!targetNodes.length) {
-      if (rawIds.length) showToast("AI 正在分析，无法取消");
+      if (rawIds.length) showToast(t("runningCannotCancel"));
       return;
     }
 
@@ -1012,13 +1321,13 @@
     try {
       const data = await postQueueBatch(ids, action);
       if (action === "unqueue") {
-        showToast(`已取消 ${data?.count ?? ids.length} 个选中节点排队`);
+        showToast(t("unqueueSelectedToast", { n: data?.count ?? ids.length }));
       } else {
         const { queued } = countGlobalQueue();
-        showToast(`已标注 ${data?.count ?? ids.length} 个选中节点排队（共 ${queued} 个待处理）`);
+        showToast(t("queueSelectedToast", { n: data?.count ?? ids.length, total: queued }));
       }
     } catch (err) {
-      showToast("操作失败: " + err.message);
+      showToast(t("opFailed", { err: err.message }));
     }
   }
 
@@ -1027,20 +1336,20 @@
     if (!found) return;
     const ai = ensureAi(found.node);
     if (ai.status === "running") {
-      showToast("AI 正在分析，无法取消");
+      showToast(t("runningCannotCancel"));
       return;
     }
     const isQueued = ai.status === "queued";
     try {
       await postQueue(nodeId, "node", isQueued ? "unqueue" : "queue");
       if (isQueued) {
-        showToast("已取消当前节点排队");
+        showToast(t("unqueuedToast"));
       } else {
         const { queued } = countGlobalQueue();
-        showToast(`已标注排队思考（共 ${queued} 个待处理）`);
+        showToast(t("queuedToast", { total: queued }));
       }
     } catch (err) {
-      showToast("操作失败: " + err.message);
+      showToast(t("opFailed", { err: err.message }));
     }
   }
 
@@ -1100,7 +1409,7 @@
 
     const items = [
       {
-        label: "🎯 居中定位视图",
+        label: t("ctxCenter"),
         key: "F",
         action: () => {
           if (!selectedId && doc?.root) setSingleSelection(doc.root.id);
@@ -1108,7 +1417,7 @@
         },
       },
       {
-        label: "🔍 重置缩放 (100%)",
+        label: t("ctxResetZoom"),
         key: "",
         action: () => {
           scale = 1;
@@ -1117,9 +1426,9 @@
         },
       },
       { sep: true },
-      { label: "☑ 全选可见节点", key: "Ctrl+A", action: () => selectAllVisible() },
+      { label: t("ctxSelectAll"), key: "Ctrl+A", action: () => selectAllVisible() },
       {
-        label: "📂 全部展开节点",
+        label: t("ctxExpandAll"),
         key: "",
         disabled: !hasCollapsed && !doc.root.collapsed,
         action: () => {
@@ -1131,7 +1440,7 @@
         },
       },
       {
-        label: "📁 折叠二级以下节点",
+        label: t("ctxCollapseDeep"),
         key: "",
         disabled: !hasCollapsible,
         action: () => {
@@ -1150,22 +1459,22 @@
     if (qCount > 0 || mCount > 0) items.push({ sep: true });
     if (qCount > 0) {
       items.push({
-        label: `⏳ 排队思考全部节点（${qCount}）`,
+        label: t("ctxQueueAll", { n: qCount }),
         key: "",
         action: async () => {
           const data = await postQueue(doc.root.id, "branch", "queue");
           const { queued } = countGlobalQueue();
-          showToast(`已标注 ${data?.count || qCount} 个节点排队（共 ${queued} 个）`);
+          showToast(t("queuedAllToast", { n: data?.count || qCount, total: queued }));
         },
       });
     }
     if (mCount > 0) {
       items.push({
-        label: `✕ 取消全部排队（${mCount}）`,
+        label: t("ctxUnqueueAll", { n: mCount }),
         key: "",
         action: async () => {
           const data = await postQueue(doc.root.id, "branch", "unqueue");
-          showToast(`已取消 ${data?.count || mCount} 个排队标记`);
+          showToast(t("unqueuedAllToast", { n: data?.count || mCount }));
         },
       });
     }
@@ -1191,9 +1500,9 @@
     const { qCount, mCount } = getSubtreeQueueCounts(found.node);
 
     const items = [
-      { label: "新增子节点", key: "Tab", action: () => addChild(nodeId) },
-      { label: "新增同级节点", key: "Enter", disabled: isRoot, action: () => addSibling(nodeId) },
-      { label: "编辑文字", key: "F2", action: () => startEdit(nodeId, false) },
+      { label: t("ctxAddChild"), key: "Tab", action: () => addChild(nodeId) },
+      { label: t("ctxAddSibling"), key: "Enter", disabled: isRoot, action: () => addSibling(nodeId) },
+      { label: t("ctxEditText"), key: "F2", action: () => startEdit(nodeId, false) },
       { sep: true },
     ];
 
@@ -1211,14 +1520,14 @@
       }
       if (selQueueable > 0) {
         items.push({
-          label: `⏳ 标注选中节点排队（${selQueueable}）`,
+          label: t("ctxQueueSelected", { n: selQueueable }),
           key: "` / ·",
           action: () => applyQueueSelected("queue"),
         });
       }
       if (selUnqueueable > 0) {
         items.push({
-          label: `✕ 取消选中节点排队（${selUnqueueable}）`,
+          label: t("ctxUnqueueSelected", { n: selUnqueueable }),
           key: "` / ·",
           action: () => applyQueueSelected("unqueue"),
         });
@@ -1226,7 +1535,7 @@
       items.push(
         { sep: true },
         {
-          label: `删除选中节点（${selDeletable}）`,
+          label: t("ctxDeleteSelected", { n: selDeletable }),
           key: "Del",
           danger: true,
           disabled: selDeletable === 0,
@@ -1238,11 +1547,11 @@
     }
 
     if (status === "queued") {
-      items.push({ label: "✕ 取消当前节点排队", key: "` / ·", action: () => toggleMark(nodeId) });
+      items.push({ label: t("ctxUnqueueNode"), key: "` / ·", action: () => toggleMark(nodeId) });
     } else if (status === "running") {
-      items.push({ label: "AI 分析中…", key: "` / ·", disabled: true, action: () => {} });
+      items.push({ label: t("ctxRunningNode"), key: "` / ·", disabled: true, action: () => {} });
     } else {
-      items.push({ label: "⏳ 标注排队思考", key: "` / ·", action: () => toggleMark(nodeId) });
+      items.push({ label: t("ctxQueueNode"), key: "` / ·", action: () => toggleMark(nodeId) });
     }
 
     const showBranchQueue = qCount > (status !== "queued" && status !== "running" ? 1 : 0);
@@ -1250,29 +1559,29 @@
 
     if (showBranchQueue) {
       items.push({
-        label: isRoot ? `⟳ 排队思考全部节点（${qCount}）` : `⟳ 排队思考本分支（${qCount}）`,
+        label: isRoot ? t("ctxQueueAll", { n: qCount }) : t("ctxQueueBranch", { n: qCount }),
         key: "",
         action: async () => {
           const data = await postQueue(nodeId, "branch", "queue");
           const { queued } = countGlobalQueue();
-          showToast(`已标注 ${data?.count || qCount} 个节点排队（共 ${queued} 个）`);
+          showToast(t("queuedAllToast", { n: data?.count || qCount, total: queued }));
         },
       });
     }
     if (showBranchUnqueue) {
       items.push({
-        label: isRoot ? `✕ 取消全部排队（${mCount}）` : `✕ 取消本分支排队（${mCount}）`,
+        label: isRoot ? t("ctxUnqueueAll", { n: mCount }) : t("ctxUnqueueBranch", { n: mCount }),
         key: "",
         action: async () => {
           const data = await postQueue(nodeId, "branch", "unqueue");
-          showToast(`已取消 ${data?.count || mCount} 个排队标记`);
+          showToast(t("unqueuedAllToast", { n: data?.count || mCount }));
         },
       });
     }
 
     items.push(
       {
-        label: "打开详情",
+        label: t("ctxOpenDetail"),
         key: "Space",
         action: () => {
           panelOpen = true;
@@ -1280,7 +1589,7 @@
         },
       },
       { sep: true },
-      { label: "删除", key: "Del", danger: true, disabled: isRoot, action: () => deleteNode(nodeId) }
+      { label: t("ctxDelete"), key: "Del", danger: true, disabled: isRoot, action: () => deleteNode(nodeId) }
     );
 
     ctxMenu.innerHTML = "";
@@ -1552,7 +1861,7 @@
     const node = found.node;
     const ai = ensureAi(node);
 
-    panelTitle.textContent = node.text || "未命名";
+    panelTitle.textContent = node.text || t("untitled");
     if (document.activeElement !== panelQuestion) {
       panelQuestion.value = node.text || "";
     }
@@ -1567,11 +1876,11 @@
     }
 
     const stMap = {
-      idle: "待命",
-      queued: "⏳ 排队中",
-      running: "分析中…",
-      done: "已完成",
-      error: "出错",
+      idle: t("statusIdle"),
+      queued: t("statusQueued"),
+      running: t("statusRunning"),
+      done: t("statusDone"),
+      error: t("statusError"),
     };
     panelAiStatus.textContent = stMap[ai.status] || ai.status;
 
@@ -1592,13 +1901,13 @@
 
     if (hasResult) {
       panelResultBox.classList.remove("hidden");
-      resultLabelBadge.textContent = r.label || "信息";
+      resultLabelBadge.textContent = formatResultLabel(r.label);
       resultLabelBadge.className = "label-badge " + labelBadgeClass(r.label);
       resultHeadline.textContent = r.headline;
       resultDetail.innerHTML = renderLightMarkdown(r.detail || "");
-      const srcTxt = (r.sources || []).length ? `来源：${r.sources.join("、")}` : "";
-      const timeTxt = r.runAt ? `时间：${r.runAt.replace("T", " ").slice(0, 19)}` : "";
-      const durTxt = r.durationSec != null ? `用时：${r.durationSec}s` : "";
+      const srcTxt = (r.sources || []).length ? t("metaSources", { sources: r.sources.join(LANG === "zh" ? "、" : ", ") }) : "";
+      const timeTxt = r.runAt ? t("metaTime", { time: r.runAt.replace("T", " ").slice(0, 19) }) : "";
+      const durTxt = r.durationSec != null ? t("metaDuration", { sec: r.durationSec }) : "";
       resultMeta.textContent = [srcTxt, timeTxt, durTxt].filter(Boolean).join(" · ");
     } else {
       panelResultBox.classList.add("hidden");
@@ -1631,9 +1940,9 @@
     panelQuestion.style.height = "auto";
     panelQuestion.style.height = Math.max(68, panelQuestion.scrollHeight) + "px";
     found.node.text = panelQuestion.value;
-    panelTitle.textContent = found.node.text || "未命名";
+    panelTitle.textContent = found.node.text || t("untitled");
     const titleEl = nodesLayer.querySelector(`.node-card[data-id="${selectedId}"] .node-title`);
-    if (titleEl) titleEl.textContent = found.node.text || (selectedId === doc.root.id ? "中心主题" : "未命名");
+    if (titleEl) titleEl.textContent = found.node.text || (selectedId === doc.root.id ? t("centralTopic") : t("untitled"));
     scheduleSave();
   });
 
@@ -1669,11 +1978,11 @@
     }
     const { queued, running } = countGlobalQueue();
     if (queued > 0) {
-      showToast(`已标注 ${queued} 个节点排队，请在 Antigravity 中发送「刷新」`);
+      showToast(t("spaceQueuedHint", { n: queued }));
     } else if (running > 0) {
-      showToast(`AI 正在分析 ${running} 个节点，结果将自动刷新`);
+      showToast(t("spaceRunningHint", { n: running }));
     } else {
-      showToast("请先按 ` / · 或点击 ⏳ 标注至少一个排队节点");
+      showToast(t("spaceEmptyHint"));
     }
   });
 
@@ -2031,14 +2340,14 @@
   }
 
   function formatMountLabel(filePath, fallbackName) {
-    if (!filePath) return fallbackName || "默认导图";
+    if (!filePath) return fallbackName || t("defaultMindmap");
     const parts = String(filePath).split(/[\\/]+/).filter(Boolean);
     if (parts.length >= 2) {
       const folder = parts[parts.length - 2];
       const fname = parts[parts.length - 1];
       return fname === ".mindmap.json" ? `📁 ${folder}` : `${folder}/${fname}`;
     }
-    return parts[0] || fallbackName || "默认导图";
+    return parts[0] || fallbackName || t("defaultMindmap");
   }
 
   async function reloadDoc(isInit) {
@@ -2046,7 +2355,7 @@
     if (payload.filePath) currentFilePath = payload.filePath;
     if (payload.fileName || payload.filePath) {
       fileNameEl.textContent = formatMountLabel(currentFilePath, payload.fileName);
-      fileNameEl.title = currentFilePath ? `当前项目导图：${currentFilePath}（点击切换项目）` : "点击切换项目";
+      fileNameEl.title = currentFilePath ? t("fileNameTipWithPath", { path: currentFilePath }) : t("fileNameTip");
     }
     if (Array.isArray(payload.recent)) recentMounts = payload.recent;
     const remote = payload.doc;
@@ -2069,19 +2378,55 @@
   async function pollRev() {
     try {
       const data = await apiGetRev();
-      setStatus("已保存", true);
+      setStatus(t("saved"), true);
       if (data.filePath) currentFilePath = data.filePath;
       if (data.file || data.filePath) {
         fileNameEl.textContent = formatMountLabel(currentFilePath, data.file);
-        fileNameEl.title = currentFilePath ? `当前项目导图：${currentFilePath}（点击切换项目）` : "点击切换项目";
+        fileNameEl.title = currentFilePath ? t("fileNameTipWithPath", { path: currentFilePath }) : t("fileNameTip");
       }
       if (doc && data.rev > doc.rev && !knownRevs.has(data.rev)) {
         await reloadDoc(false);
       }
     } catch {
-      setStatus("⚠ 服务未连接", false);
+      setStatus(t("disconnected"), false);
     }
   }
+
+  function updateLangBtn() {
+    if (!btnLang) return;
+    btnLang.textContent = LANG === "zh" ? "中文 / EN" : "EN / 中文";
+    btnLang.title = LANG === "zh" ? "切换为英文 (English)" : "Switch to Chinese (中文)";
+  }
+
+  function setUiLang(nextLang) {
+    LANG = nextLang === "zh" ? "zh" : "en";
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, LANG);
+    } catch {}
+    applyStaticI18n();
+    updateLangBtn();
+    if (fileNameEl) {
+      fileNameEl.textContent = formatMountLabel(currentFilePath);
+      fileNameEl.title = currentFilePath ? t("fileNameTipWithPath", { path: currentFilePath }) : t("fileNameTip");
+    }
+    renderMountPopover();
+    updateRefreshBtn();
+    if (doc) render();
+    if (panelOpen) syncPanel();
+    if (!saveStatusEl.classList.contains("saving")) {
+      setStatus(t("saved"), true);
+    }
+  }
+
+  if (btnLang) {
+    btnLang.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setUiLang(LANG === "zh" ? "en" : "zh");
+    });
+  }
+
+  applyStaticI18n();
+  updateLangBtn();
 
   const globalGuardEl = $("global-guard");
   const appEl = $("app");

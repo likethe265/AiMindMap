@@ -7,6 +7,7 @@ import argparse
 import contextlib
 import datetime as dt
 import json
+import locale
 import os
 import string
 import subprocess
@@ -33,6 +34,41 @@ STALE_LOCK_SEC = 10.0
 MAX_HISTORY = 5
 
 
+def detect_lang() -> str:
+    """Detect system UI language ('zh' or 'en')."""
+    override = os.environ.get("AI_MINDMAP_LANG", "").strip().lower()
+    if override.startswith("zh"):
+        return "zh"
+    if override.startswith("en"):
+        return "en"
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            lang_id = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+            if (lang_id & 0x3FF) == 0x04:
+                return "zh"
+            return "en"
+        except Exception:
+            pass
+    for env_key in ("LC_ALL", "LC_MESSAGES", "LANG"):
+        val = os.environ.get(env_key, "").strip().lower()
+        if val:
+            return "zh" if val.startswith("zh") else "en"
+    try:
+        loc = locale.getlocale()[0] or ""
+        if loc.lower().startswith("zh") or "chinese" in loc.lower():
+            return "zh"
+    except Exception:
+        pass
+    return "en"
+
+
+def tr(zh: str, en: str) -> str:
+    """Return localized string based on detected system language."""
+    return zh if detect_lang() == "zh" else en
+
+
 def ensure_db_file(path: Path) -> Path:
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -41,7 +77,7 @@ def ensure_db_file(path: Path) -> Path:
             "rev": 1,
             "root": {
                 "id": "root",
-                "text": "中心主题",
+                "text": tr("中心主题", "Central Topic"),
                 "note": "",
                 "collapsed": False,
                 "children": [],
@@ -173,6 +209,10 @@ def pick_json_file(mode: str = "open", initial_dir: str = "") -> dict[str, Any]:
     """Open a native OS file dialog in a subprocess and return the selected JSON path."""
     init_dir = str(Path(initial_dir).expanduser().resolve()) if initial_dir and Path(initial_dir).exists() else str(Path.home())
     is_save = mode == "save"
+    ft_json = tr("JSON 文件", "JSON Files")
+    ft_all = tr("所有文件", "All Files")
+    title_save = tr("新建/选择导图数据库", "New / Select Mindmap JSON")
+    title_open = tr("选择导图数据库 (.mindmap.json / .json)", "Select Mindmap JSON (.mindmap.json / .json)")
     script = (
         "import sys, tkinter as tk\n"
         "from tkinter import filedialog\n"
@@ -184,11 +224,11 @@ def pick_json_file(mode: str = "open", initial_dir: str = "") -> dict[str, Any]:
         "try: root.attributes('-topmost', True)\n"
         "except Exception: pass\n"
         f"init_dir = {init_dir!r}\n"
-        "filetypes = [('Mindmap JSON', '*.mindmap.json'), ('JSON 文件', '*.json'), ('所有文件', '*.*')]\n"
+        f"filetypes = [('Mindmap JSON', '*.mindmap.json'), ({ft_json!r}, '*.json'), ({ft_all!r}, '*.*')]\n"
         + (
-            "path = filedialog.asksaveasfilename(parent=root, title='新建/选择导图数据库', initialdir=init_dir, initialfile='mindmap.mindmap.json', defaultextension='.mindmap.json', filetypes=filetypes)\n"
+            f"path = filedialog.asksaveasfilename(parent=root, title={title_save!r}, initialdir=init_dir, initialfile='mindmap.mindmap.json', defaultextension='.mindmap.json', filetypes=filetypes)\n"
             if is_save
-            else "path = filedialog.askopenfilename(parent=root, title='选择导图数据库 (.mindmap.json / .json)', initialdir=init_dir, filetypes=filetypes)\n"
+            else f"path = filedialog.askopenfilename(parent=root, title={title_open!r}, initialdir=init_dir, filetypes=filetypes)\n"
         )
         + "root.destroy()\n"
         "print(path or '')\n"
@@ -202,7 +242,7 @@ def pick_json_file(mode: str = "open", initial_dir: str = "") -> dict[str, Any]:
             timeout=120,
         )
     except subprocess.TimeoutExpired:
-        return {"path": "", "cancelled": True, "error": "文件选择超时"}
+        return {"path": "", "cancelled": True, "error": tr("文件选择超时", "File selection timed out")}
     except Exception as exc:
         return {"path": "", "cancelled": True, "error": str(exc)}
 
@@ -219,6 +259,7 @@ def pick_json_file(mode: str = "open", initial_dir: str = "") -> dict[str, Any]:
 def pick_project_dir(initial_dir: str = "") -> dict[str, Any]:
     """Open a native OS folder picker in a subprocess and return the selected project directory."""
     init_dir = str(Path(initial_dir).expanduser().resolve()) if initial_dir and Path(initial_dir).exists() else str(Path.home())
+    title_dir = tr("选择项目文件夹（自动维护 .mindmap.json）", "Select Project Folder (auto-manages .mindmap.json)")
     script = (
         "import sys, tkinter as tk\n"
         "from tkinter import filedialog\n"
@@ -230,7 +271,7 @@ def pick_project_dir(initial_dir: str = "") -> dict[str, Any]:
         "try: root.attributes('-topmost', True)\n"
         "except Exception: pass\n"
         f"init_dir = {init_dir!r}\n"
-        "path = filedialog.askdirectory(parent=root, title='选择项目文件夹（自动维护 .mindmap.json）', initialdir=init_dir, mustexist=True)\n"
+        f"path = filedialog.askdirectory(parent=root, title={title_dir!r}, initialdir=init_dir, mustexist=True)\n"
         "root.destroy()\n"
         "print(path or '')\n"
     )
@@ -243,7 +284,7 @@ def pick_project_dir(initial_dir: str = "") -> dict[str, Any]:
             timeout=120,
         )
     except subprocess.TimeoutExpired:
-        return {"dir": "", "cancelled": True, "error": "目录选择超时"}
+        return {"dir": "", "cancelled": True, "error": tr("目录选择超时", "Folder selection timed out")}
     except Exception as exc:
         return {"dir": "", "cancelled": True, "error": str(exc)}
 
@@ -477,7 +518,7 @@ def _ancestor_payload(node: dict[str, Any], include_detail: bool = True) -> dict
     if include_detail:
         detail = str(res.get("detail") or "")
         if len(detail) > 2000:
-            detail = detail[:2000] + "…(已截断)"
+            detail = detail[:2000] + tr("…(已截断)", "...(truncated)")
         payload["detail"] = detail
     return payload
 
@@ -745,7 +786,7 @@ def cmd_mount(_path: Path, args: argparse.Namespace) -> None:
     if getattr(args, "project", False):
         proj = detect_project_file(getattr(args, "target", "") or None)
         if not proj:
-            raise SystemExit("无法确定项目目录，请显式传入路径或项目目录")
+            raise SystemExit(tr("无法确定项目目录，请显式传入路径或项目目录", "Cannot determine project directory; please pass an explicit path."))
         info = set_mount(proj)
     elif getattr(args, "target", ""):
         info = set_mount(args.target)

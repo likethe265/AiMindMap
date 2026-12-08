@@ -145,13 +145,28 @@ def count_queue_stats(doc: dict[str, Any]) -> tuple[int, int]:
 TOOLS = [
     {
         "name": "open_mindmap",
-        "title": "AI 思维导图",
-        "description": "在 Antigravity 侧边栏打开 AI 思维导图（每个项目固定沉淀为 <workspace>/.mindmap.json，支持一键发送「刷新导图队列」）。",
+        "title": mm.tr("AI 思维导图", "AI Mind Map"),
+        "description": mm.tr(
+            "在 Antigravity 侧边栏打开 AI 思维导图（每个项目固定沉淀为 <workspace>/.mindmap.json，支持一键发送「刷新导图队列」）。",
+            "Open AI Mind Map in the Antigravity side pane (auto-persists to <workspace>/.mindmap.json and supports one-click queue refresh).",
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "workspace": {"type": "string", "description": "推荐传入当前项目根目录，自动挂载/创建 <workspace>/.mindmap.json"},
-                "file": {"type": "string", "description": "可选：显式指定要挂载并打开的 .mindmap.json 路径"},
+                "workspace": {
+                    "type": "string",
+                    "description": mm.tr(
+                        "推荐传入当前项目根目录，自动挂载/创建 <workspace>/.mindmap.json",
+                        "Recommended: current project root directory; auto-mounts/creates <workspace>/.mindmap.json",
+                    ),
+                },
+                "file": {
+                    "type": "string",
+                    "description": mm.tr(
+                        "可选：显式指定要挂载并打开的 .mindmap.json 路径",
+                        "Optional: explicit path to a .mindmap.json file to mount and open",
+                    ),
+                },
             },
             "additionalProperties": False,
         },
@@ -159,21 +174,36 @@ TOOLS = [
             "ui": {"resourceUri": APP_URI},
             "com.google.antigravity/ui": {
                 "entrypoints": [
-                    {"type": "aux_pane", "title": "AI 思维导图"},
-                    {"type": "global", "title": "AI 思维导图"},
+                    {"type": "aux_pane", "title": mm.tr("AI 思维导图", "AI Mind Map")},
+                    {"type": "global", "title": mm.tr("AI 思维导图", "AI Mind Map")},
                 ]
             },
         },
     },
     {
         "name": "mount_mindmap",
-        "title": "挂载导图数据库",
-        "description": "查看当前挂载的 .mindmap.json 路径，或切换到指定项目/路径的导图数据库。",
+        "title": mm.tr("挂载导图数据库", "Mount Mindmap Database"),
+        "description": mm.tr(
+            "查看当前挂载的 .mindmap.json 路径，或切换到指定项目/路径的导图数据库。",
+            "Show the currently mounted .mindmap.json path, or switch to another project/path.",
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
-                "workspace": {"type": "string", "description": "可选：传入项目根目录，自动挂载 <workspace>/.mindmap.json"},
-                "file": {"type": "string", "description": "留空则查看当前挂载；传入路径则切换挂载（不存在会自动创建）"},
+                "workspace": {
+                    "type": "string",
+                    "description": mm.tr(
+                        "可选：传入项目根目录，自动挂载 <workspace>/.mindmap.json",
+                        "Optional: project root directory to auto-mount <workspace>/.mindmap.json",
+                    ),
+                },
+                "file": {
+                    "type": "string",
+                    "description": mm.tr(
+                        "留空则查看当前挂载；传入路径则切换挂载（不存在会自动创建）",
+                        "Leave empty to inspect current mount; pass a path to switch (auto-created if missing)",
+                    ),
+                },
             },
             "additionalProperties": False,
         },
@@ -283,7 +313,10 @@ def handle_tool_call(name: str, args: dict[str, Any]) -> dict[str, Any]:
         data_file = mm.resolve_default_file()
         doc = mm.load(data_file)
         queued, running = count_queue_stats(doc)
-        summary = f"已打开 AI 思维导图（挂载：{data_file}），当前排队 {queued} 个、分析中 {running} 个。"
+        summary = mm.tr(
+            f"已打开 AI 思维导图（挂载：{data_file}），当前排队 {queued} 个、分析中 {running} 个。",
+            f"Opened AI Mind Map (mounted: {data_file}), queued: {queued}, running: {running}.",
+        )
         return {
             "content": [{"type": "text", "text": summary}],
             "structuredContent": {"rev": doc.get("rev", 1), "queued": queued, "running": running, "file": str(data_file)},
@@ -450,7 +483,7 @@ def main() -> None:
                             "resources": [
                                 {
                                     "uri": APP_URI,
-                                    "name": "AI 思维导图",
+                                    "name": mm.tr("AI 思维导图", "AI Mind Map"),
                                     "mimeType": "text/html;profile=mcp-app",
                                 }
                             ]
