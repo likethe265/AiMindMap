@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "mindmap": {
+      "command": "python",
+      "args": [
+        "${PLUGIN_ROOT}/mcp_server.py"
+      ],
+      "env": {
+        "AI_MINDMAP_PLUGIN_DATA": "${PLUGIN_DATA}",
+        "PYTHONUNBUFFERED": "1",
+        "PYTHONIOENCODING": "utf-8"
+      }
+    }
+  }
+}

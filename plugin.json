@@ -1,0 +1,11 @@
+{
+  "name": "ai-mindmap",
+  "displayName": "AI 思维导图",
+  "version": "1.0.0",
+  "description": "在 Antigravity 侧边栏打开 AI 思维导图，支持框选多选打标与一键向当前会话发送「刷新」实时回写。",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开 AI 思维导图面板",
+    "刷新思维导图队列"
+  ]
+}

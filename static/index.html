@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 思维导图</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="hud-top-left">
+      <button id="file-name" class="file-name-btn" title="点击切换项目（自动维护项目根目录 .mindmap.json）">默认导图</button>
+      <span>·</span>
+      <span id="save-status" class="save-status synced">已保存</span>
+    </header>
+
+    <div id="mount-popover" class="mount-popover hidden">
+      <div class="help-title">选择项目</div>
+      <div id="mount-current" class="mount-current"></div>
+      <div class="mount-actions-row">
+        <button id="btn-mount-project" class="mount-apply-btn" style="width: 100%;" title="选择项目文件夹，自动维护该项目下的 .mindmap.json">📂 选择项目文件夹…</button>
+      </div>
+      <div id="mount-recent-list" class="mount-recent-list"></div>
+    </div>
+
+    <header class="hud-top-right">
+      <button id="btn-refresh-ai" class="btn-pill disabled-look" title="待 AI 处理节点数（在 Antigravity 发送「刷新」处理）">⏳ 无待处理</button>
+      <button id="btn-help" class="btn-icon" title="快捷键">?</button>
+    </header>
+
+    <div id="help-popover" class="help-popover hidden">
+      <div class="help-title">快捷键与操作</div>
+      <div class="help-grid">
+        <span>Tab</span><span>新建子节点（下一级）</span>
+        <span>Enter</span><span>新建同级节点</span>
+        <span>F2 / 双击 / 直接打字</span><span>编辑节点标题</span>
+        <span>方向键</span><span>移动选中节点</span>
+        <span>Ctrl / Shift + 点击</span><span>复选/排除 与 范围多选</span>
+        <span>左键空白拖动</span><span>框选多选节点</span>
+        <span>右键拖动 / 点击</span><span>平移画布 / 弹出菜单</span>
+        <span>Ctrl + A</span><span>全选可见节点</span>
+        <span>F</span><span>居中并缩放选中节点</span>
+        <span>Delete / Backspace</span><span>删除节点</span>
+        <span>` / · (Esc下方)</span><span>标注排队思考 / 取消排队</span>
+        <span>Ctrl + Enter</span><span>一键发送「刷新」（插件内）</span>
+        <span>Space</span><span>开关详情面板</span>
+        <span>Ctrl + Z</span><span>撤销</span>
+        <span>Ctrl + Y / Shift+Z</span><span>重做</span>
+        <span>右键</span><span>节点菜单（排队 / 分支批量 / 删除）</span>
+      </div>
+    </div>
+
+    <main id="viewport" class="viewport">
+      <div id="canvas" class="canvas">
+        <svg id="edges-svg" class="edges-svg"></svg>
+        <div id="nodes-layer" class="nodes-layer"></div>
+      </div>
+      <div id="marquee-box" class="marquee-box hidden"></div>
+    </main>
+
+    <aside id="detail-panel" class="detail-panel hidden">
+      <div class="panel-header">
+        <div id="panel-title" class="panel-title"></div>
+        <button id="btn-close-panel" class="btn-close" title="关闭 (Esc)">×</button>
+      </div>
+      <div class="panel-body">
+        <section class="panel-section">
+          <label class="section-label" for="panel-question">1. 题目</label>
+          <textarea id="panel-question" class="panel-textarea" rows="3" placeholder="输入节点题目或提问…"></textarea>
+        </section>
+
+        <section class="panel-section">
+          <label class="section-label" for="panel-note">2. 笔记</label>
+          <textarea id="panel-note" class="panel-textarea" rows="5" placeholder="AI 回答的精要总结会填充到这里，也可以随时手动编辑…"></textarea>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-row">
+            <label class="section-label">3. AI 回答</label>
+            <span id="panel-ai-status" class="ai-status-pill"></span>
+          </div>
+
+          <div id="panel-answer-section" class="panel-section hidden">
+            <div id="panel-error-box" class="error-box hidden"></div>
+
+            <div id="panel-result-box" class="result-box hidden">
+              <div class="result-header">
+                <span id="result-label-badge" class="label-badge"></span>
+                <span id="result-headline" class="result-headline"></span>
+              </div>
+              <div id="result-detail" class="result-detail"></div>
+              <div id="result-meta" class="result-meta"></div>
+            </div>
+
+            <details id="panel-history-box" class="history-box hidden">
+              <summary>历史回答 (<span id="history-count">0</span>)</summary>
+              <div id="history-list" class="history-list"></div>
+            </details>
+          </div>
+
+          <details class="history-box">
+            <summary>补充指令（可选）</summary>
+            <textarea id="panel-instruction" class="panel-textarea" rows="3" style="margin-top:6px;" placeholder="留空时，AI 将直接根据题目与上级路径回答"></textarea>
+          </details>
+        </section>
+      </div>
+    </aside>
+
+    <div id="ctx-menu" class="ctx-menu hidden"></div>
+    <div id="toast" class="toast hidden"></div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
