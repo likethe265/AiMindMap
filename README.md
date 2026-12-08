@@ -2,28 +2,32 @@
 
 # AI Mind Map (`ai-mindmap`)
 
-> **Move beyond linear chat walls — let AI update its thinking in a node-based, logic-chain manner.**
+> **Human + AI Compound Thinking: Mark, Question, Queue, Update & Take Personal Notes on Every Node.**
 >
-> A zero-dependency MCP App mind-mapping plugin for **Antigravity IDE**: **left chat + right mind map** collaborative reasoning, automatic per-project `.mindmap.json` persistence, graph-aware ancestor-chain inheritance, one-click queue refresh into the active conversation, and automatic/manual Chinese–English UI switching.
+> A zero-dependency MCP App mind-mapping plugin for **Antigravity IDE**: **left chat + right mind map** collaborative reasoning, where every node lets you **mark, ask questions, queue in batches, update locally with history, and combine your own personal notes with AI conclusions** along a logic chain — auto-persisted per project in `.mindmap.json`.
 
 ![AI Mind Map Split-Pane Workspace](docs/images/demo-workspace.png)
 
 ---
 
-## Why Node-Based, Logic-Chain AI Thinking?
+## Why Human + AI Compound Thinking?
 
-![Linear Chat vs AI Mind Map Advantages](docs/images/demo-advantages.png)
+![Linear Chat vs AI Mind Map Compound Thinking](docs/images/demo-advantages.png)
 
-Traditional linear chat threads break down on complex analysis: earlier premises get buried, changing one assumption forces you to restart the conversation, and parallel lines of inquiry tangle together.
+Traditional linear chat threads break down on complex analysis: you can't attach your own notes to a specific point, changing one assumption forces a full restart, and parallel lines of inquiry tangle together.
 
-`ai-mindmap` turns AI reasoning into an **incrementally updatable logic tree (Graph)**:
+`ai-mindmap` turns AI reasoning into an **interactive, compound-thinking Knowledge Graph**:
 
-1. **Node-Based Incremental Updates (Recompute Locally, Never Start Over)**
-   Each node is an independent reasoning unit. Edit a node's question, adjust its notes or `Extra Instruction`, and re-queue **just that node or branch** — the result updates in place with version history preserved while the rest of the tree stays intact.
-2. **Logic-Chain Layer-by-Layer Deduction (Derived from Parent, Zero Chat-History Dependency)**
-   When you ask a question on a child node, the AI does not rely on fragile chat memory. It receives the structured reasoning chain along `Root -> Upper Ancestors -> Direct Parent -> Current Node` — **the parent's conclusion directly becomes the child's premise**, even across brand-new chat sessions.
-3. **Shared-Parent Reuse & Parent-Before-Child Wave Scheduling**
-   Sibling nodes under the same parent share a single deduplicated `sharedAncestors` context and execute in parallel. If both a parent and its children are queued together, topological wave scheduling runs the parent first, writes back its `note` and `result`, and then runs the children with the parent's fresh conclusion.
+1. **Mark, Question & Batch Queue (` ` ` / Marquee Select)**
+   Turn any node into a focused question (with optional `Extra Instruction`). Mark a single node, marquee-select multiple nodes, or queue an entire branch in one click — ready for parallel AI execution.
+2. **Incremental Node Update (Local Recompute + History)**
+   Need to refine an assumption? Edit that node's question, instruction, or notes and re-queue **just that node or branch**. AI updates the result in place and preserves previous runs in `History`, while the rest of your map stays untouched.
+3. **Personal Notes × AI Compound Thinking (The Core Loop)**
+   - After AI finishes a node, it writes a **concise summary (<= 100 chars)** into **Notes** and the full structured analysis into **AI Answer**.
+   - **You can freely edit or append your own personal notes, decisions, and corrections** right on the node (double-click the summary or edit in the Detail Panel).
+   - When you branch into child nodes, **your personal notes AND AI's conclusions on the parent node are BOTH inherited along the logic chain** (`Root -> Upper Ancestors -> Direct Parent -> Child`), so human insight and AI deduction compound layer by layer without relying on chat history.
+4. **Parent-Before-Child Wave Scheduling & 60%–80% Token Savings**
+   Sibling nodes reuse a single `sharedAncestors` entry and run in parallel. If a parent and its children are queued together, topological wave scheduling updates the parent first and then passes its fresh note & conclusion down to the children (full `detail` for the direct parent, compressed `note + headline` for upper ancestors).
 
 ---
 
