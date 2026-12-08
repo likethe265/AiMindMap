@@ -464,26 +464,80 @@ def _node_summary(node: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def list_queued(doc: dict[str, Any]) -> list[dict[str, Any]]:
-    """Return context payloads for all AI nodes whose status == 'queued'."""
+def _ancestor_payload(node: dict[str, Any], include_detail: bool = True) -> dict[str, Any]:
+    ai = node.get("ai") if isinstance(node.get("ai"), dict) else {}
+    res = ai.get("result") if isinstance(ai.get("result"), dict) else {}
+    payload: dict[str, Any] = {
+        "id": node.get("id"),
+        "text": node.get("text", ""),
+        "note": node.get("note", ""),
+        "headline": str(res.get("headline") or ""),
+        "label": str(res.get("label") or ""),
+    }
+    if include_detail:
+        detail = str(res.get("detail") or "")
+        if len(detail) > 2000:
+            detail = detail[:2000] + "…(已截断)"
+        payload["detail"] = detail
+    return payload
+
+
+def list_queued(doc: dict[str, Any]) -> dict[str, Any]:
+    """Return graph-aware queued wave with deduplicated, tiered sharedAncestors."""
     root = doc.get("root")
     if not root:
-        return []
-    items: list[dict[str, Any]] = []
+        return {"sharedAncestors": {}, "wave": [], "pendingDownstreamCount": 0}
+
+    queued_ids: set[str] = set()
+    candidates: list[tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any] | None]] = []
     for node, ancestors, parent in walk(root):
         ai = node.get("ai")
-        if not isinstance(ai, dict) or ai.get("status") != "queued":
+        if isinstance(ai, dict) and ai.get("status") == "queued":
+            nid = str(node.get("id") or "")
+            if nid:
+                queued_ids.add(nid)
+            candidates.append((node, ancestors, parent))
+
+    wave_items: list[tuple[dict[str, Any], list[dict[str, Any]], dict[str, Any] | None]] = []
+    direct_parent_ids: set[str] = set()
+    downstream_count = 0
+
+    for node, ancestors, parent in candidates:
+        has_queued_ancestor = any(str(a.get("id") or "") in queued_ids for a in ancestors)
+        if has_queued_ancestor:
+            downstream_count += 1
             continue
+        wave_items.append((node, ancestors, parent))
+        if ancestors:
+            pid = str(ancestors[-1].get("id") or "")
+            if pid:
+                direct_parent_ids.add(pid)
+
+    shared_ancestors: dict[str, dict[str, Any]] = {}
+    wave: list[dict[str, Any]] = []
+
+    for node, ancestors, parent in wave_items:
+        ancestor_ids: list[str] = []
+        for a in ancestors:
+            aid = str(a.get("id") or "")
+            if not aid:
+                continue
+            ancestor_ids.append(aid)
+            if aid not in shared_ancestors:
+                shared_ancestors[aid] = _ancestor_payload(a, include_detail=(aid in direct_parent_ids))
+
         siblings = []
         if parent:
             for sib in parent.get("children", []) or []:
                 if sib.get("id") != node.get("id"):
                     siblings.append(sib.get("text", ""))
         children = [_node_summary(c) for c in (node.get("children") or [])]
-        items.append(
+        ai = node.get("ai") or {}
+        wave.append(
             {
                 "id": node.get("id"),
                 "text": node.get("text", ""),
+                "ancestorIds": ancestor_ids,
                 "path": [a.get("text", "") for a in ancestors],
                 "instruction": ai.get("instruction", ""),
                 "note": node.get("note", ""),
@@ -492,17 +546,23 @@ def list_queued(doc: dict[str, Any]) -> list[dict[str, Any]]:
                 "lastResult": ai.get("result"),
             }
         )
-    return items
+
+    return {
+        "sharedAncestors": shared_ancestors,
+        "wave": wave,
+        "pendingDownstreamCount": downstream_count,
+    }
 
 
 def cmd_queued(path: Path, args: argparse.Namespace) -> None:
     if args.start:
         with locked(path):
             doc = load(path)
-            items = list_queued(doc)
-            if items:
+            payload = list_queued(doc)
+            wave = payload["wave"]
+            if wave:
                 now = now_iso()
-                for item in items:
+                for item in wave:
                     found = find(doc, item["id"])
                     if found:
                         ai = _ensure_ai(found[0])
@@ -510,7 +570,7 @@ def cmd_queued(path: Path, args: argparse.Namespace) -> None:
                         ai["error"] = ""
                         ai["startedAt"] = now
                 save(path, doc)
-        print(json.dumps(items, ensure_ascii=False, indent=2))
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
         return
     doc = load(path)
     print(json.dumps(list_queued(doc), ensure_ascii=False, indent=2))
