@@ -43,6 +43,66 @@
       display: none !important;
     }
 
+    .global-guard {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background-color: #0d0f12;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .global-guard-card {
+      max-width: 420px;
+      width: 100%;
+      background: #161a22;
+      border: 1px solid #2b313c;
+      border-radius: 14px;
+      padding: 24px 22px;
+      text-align: center;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .global-guard-icon {
+      font-size: 34px;
+      margin-bottom: 10px;
+    }
+
+    .global-guard-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #f3f4f6;
+      margin-bottom: 10px;
+    }
+
+    .global-guard-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #9ca3af;
+      margin: 0 0 14px 0;
+    }
+
+    .global-guard-steps {
+      text-align: left;
+      background: #0f1218;
+      border: 1px solid #232834;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.7;
+      color: #d1d5db;
+    }
+
+    .global-guard-steps strong {
+      color: #93c5fd;
+    }
+
     /* Minimal HUD */
     .hud-top-left {
       position: fixed;

@@ -2083,12 +2083,27 @@
     }
   }
 
-  if (window.__MCP_APP__?.onHostReady) {
-    window.__MCP_APP__.onHostReady(() => updateRefreshBtn());
+  const globalGuardEl = $("global-guard");
+  const appEl = $("app");
+
+  function startMindmapRuntime() {
+    reloadDoc(true).then(() => {
+      setInterval(pollRev, 1000);
+      setInterval(updateLiveTimers, 1000);
+    });
   }
 
-  reloadDoc(true).then(() => {
-    setInterval(pollRev, 1000);
-    setInterval(updateLiveTimers, 1000);
-  });
+  if (isMcpApp() && window.__MCP_APP__?.onHostReady) {
+    window.__MCP_APP__.onHostReady(() => {
+      if (!window.__MCP_APP__.canSendMessage()) {
+        if (appEl) appEl.classList.add("hidden");
+        if (globalGuardEl) globalGuardEl.classList.remove("hidden");
+        return;
+      }
+      updateRefreshBtn();
+      startMindmapRuntime();
+    });
+  } else {
+    startMindmapRuntime();
+  }
 })();

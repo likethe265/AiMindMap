@@ -7,6 +7,20 @@
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
+  <div id="global-guard" class="global-guard hidden">
+    <div class="global-guard-card">
+      <div class="global-guard-icon">🧠</div>
+      <div class="global-guard-title">请在项目会话模式中打开</div>
+      <p class="global-guard-desc">
+        当前处于全局模式，未绑定任何项目对话，无法使用「一键刷新」及当前项目上下文分析功能，已禁用全局模式操作。
+      </p>
+      <div class="global-guard-steps">
+        <div>1. 打开任意一个<strong>项目会话</strong>（左侧聊天窗口）</div>
+        <div>2. 在右侧边栏 <strong>Overview → Plugins → AI 思维导图</strong> 中打开</div>
+        <div>3. 或直接在项目对话中发送「<strong>打开思维导图</strong>」</div>
+      </div>
+    </div>
+  </div>
   <div id="app">
     <header class="hud-top-left">
       <button id="file-name" class="file-name-btn" title="点击切换项目（自动维护项目根目录 .mindmap.json）">默认导图</button>
